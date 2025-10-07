@@ -44,14 +44,14 @@ export default function MessageBubble({
     <div className={`flex ${isAdmin ? 'justify-start' : 'justify-end'} mb-4`}>
       <div className={`max-w-[85%] md:max-w-2xl ${isAdmin ? '' : 'ml-auto'}`}>
         <div
-          className={`rounded-2xl p-4 ${
+          className={`rounded-2xl p-4 shadow-sm ${
             isAdmin
-              ? 'bg-card border-l-2 border-chart-2 rounded-bl-none'
-              : 'bg-primary/20 border-l-2 border-primary rounded-br-none'
+              ? 'bg-muted/50 border border-border rounded-bl-none'
+              : 'bg-primary text-primary-foreground rounded-br-none'
           }`}
           data-testid={`message-${sender}`}
         >
-          {content && <p className="text-foreground break-words">{content}</p>}
+          {content && <p className={`break-words ${isAdmin ? 'text-foreground' : ''}`}>{content}</p>}
           
           {filePath && signedUrl && (
             <div className="mt-2">
