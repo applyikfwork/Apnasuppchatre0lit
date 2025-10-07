@@ -1,7 +1,8 @@
 import { formatDistanceToNow } from 'date-fns';
 import { Check, CheckCheck, FileText, Download } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
+import { useFileUpload } from '@/hooks/useFileUpload';
 
 type MessageBubbleProps = {
   sender: 'user' | 'admin';
@@ -20,11 +21,24 @@ export default function MessageBubble({
   seen,
   createdAt,
 }: MessageBubbleProps) {
-  const [imageUrl, setImageUrl] = useState(filePath || '');
+  const [signedUrl, setSignedUrl] = useState<string | null>(null);
+  const { getSignedUrl } = useFileUpload();
   const isAdmin = sender === 'admin';
   const isImage = fileType?.startsWith('image/');
   const isVideo = fileType?.startsWith('video/');
   const isPdf = fileType === 'application/pdf';
+
+  useEffect(() => {
+    if (filePath && (isImage || isVideo || isPdf)) {
+      getSignedUrl(filePath).then(setSignedUrl);
+    }
+  }, [filePath, isImage, isVideo, isPdf]);
+
+  const handleDownload = () => {
+    if (signedUrl) {
+      window.open(signedUrl, '_blank');
+    }
+  };
 
   return (
     <div className={`flex ${isAdmin ? 'justify-start' : 'justify-end'} mb-4`}>
@@ -39,21 +53,21 @@ export default function MessageBubble({
         >
           {content && <p className="text-foreground break-words">{content}</p>}
           
-          {filePath && (
+          {filePath && signedUrl && (
             <div className="mt-2">
-              {isImage && imageUrl && (
+              {isImage && (
                 <img
-                  src={imageUrl}
+                  src={signedUrl}
                   alt="Attachment"
                   className="rounded-lg max-h-64 w-auto cursor-pointer hover-elevate"
-                  onClick={() => console.log('Open image:', imageUrl)}
+                  onClick={handleDownload}
                   data-testid="image-attachment"
                 />
               )}
               
               {isVideo && (
                 <video
-                  src={filePath}
+                  src={signedUrl}
                   controls
                   className="rounded-lg max-h-64 w-auto"
                   data-testid="video-attachment"
@@ -70,7 +84,7 @@ export default function MessageBubble({
                   <Button
                     size="icon"
                     variant="ghost"
-                    onClick={() => console.log('Download PDF:', filePath)}
+                    onClick={handleDownload}
                     data-testid="button-download-pdf"
                   >
                     <Download className="w-4 h-4" />

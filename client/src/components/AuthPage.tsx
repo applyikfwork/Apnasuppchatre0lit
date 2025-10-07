@@ -4,31 +4,60 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2 } from 'lucide-react';
 import logoImage from '@assets/generated_images/Apna_Esport_brand_logo_46660ae5.png';
 
-type AuthPageProps = {
-  onAuth: (email: string, isAdmin: boolean) => void;
-};
-
-export default function AuthPage({ onAuth }: AuthPageProps) {
+export default function AuthPage() {
+  const { signIn, signUp } = useAuth();
+  const { toast } = useToast();
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [signupEmail, setSignupEmail] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
   const [signupName, setSignupName] = useState('');
+  const [loginLoading, setLoginLoading] = useState(false);
+  const [signupLoading, setSignupLoading] = useState(false);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Login:', { loginEmail, loginPassword });
-    const isAdmin = loginEmail === 'xyzapplywork@gmail.com';
-    onAuth(loginEmail, isAdmin);
+    setLoginLoading(true);
+    try {
+      await signIn(loginEmail, loginPassword);
+      toast({
+        title: 'Welcome back!',
+        description: 'Successfully logged in',
+      });
+    } catch (error: any) {
+      toast({
+        title: 'Login failed',
+        description: error.message || 'Invalid email or password',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoginLoading(false);
+    }
   };
 
-  const handleSignup = (e: React.FormEvent) => {
+  const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Signup:', { signupEmail, signupPassword, signupName });
-    const isAdmin = signupEmail === 'xyzapplywork@gmail.com';
-    onAuth(signupEmail, isAdmin);
+    setSignupLoading(true);
+    try {
+      await signUp(signupEmail, signupPassword, signupName);
+      toast({
+        title: 'Account created!',
+        description: 'Welcome to Apna Esport Support',
+      });
+    } catch (error: any) {
+      toast({
+        title: 'Signup failed',
+        description: error.message || 'Could not create account',
+        variant: 'destructive',
+      });
+    } finally {
+      setSignupLoading(false);
+    }
   };
 
   return (
@@ -65,6 +94,7 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
                       value={loginEmail}
                       onChange={(e) => setLoginEmail(e.target.value)}
                       required
+                      disabled={loginLoading}
                       data-testid="input-login-email"
                     />
                   </div>
@@ -77,10 +107,12 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
                       value={loginPassword}
                       onChange={(e) => setLoginPassword(e.target.value)}
                       required
+                      disabled={loginLoading}
                       data-testid="input-login-password"
                     />
                   </div>
-                  <Button type="submit" className="w-full" data-testid="button-login">
+                  <Button type="submit" className="w-full" disabled={loginLoading} data-testid="button-login">
+                    {loginLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Login
                   </Button>
                 </form>
@@ -105,6 +137,7 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
                       value={signupName}
                       onChange={(e) => setSignupName(e.target.value)}
                       required
+                      disabled={signupLoading}
                       data-testid="input-signup-name"
                     />
                   </div>
@@ -117,6 +150,7 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
                       value={signupEmail}
                       onChange={(e) => setSignupEmail(e.target.value)}
                       required
+                      disabled={signupLoading}
                       data-testid="input-signup-email"
                     />
                   </div>
@@ -129,10 +163,13 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
                       value={signupPassword}
                       onChange={(e) => setSignupPassword(e.target.value)}
                       required
+                      disabled={signupLoading}
+                      minLength={6}
                       data-testid="input-signup-password"
                     />
                   </div>
-                  <Button type="submit" className="w-full" data-testid="button-signup">
+                  <Button type="submit" className="w-full" disabled={signupLoading} data-testid="button-signup">
+                    {signupLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Sign Up
                   </Button>
                 </form>
