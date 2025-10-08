@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import AuthPage from './components/AuthPage';
 import UserChatView from './components/UserChatView';
 import AdminDashboard from './components/AdminDashboard';
+import DynamicFavicon from './components/DynamicFavicon';
 import { Loader2 } from 'lucide-react';
 
 function AppContent() {
@@ -13,8 +14,8 @@ function AppContent() {
 
   if (loading) {
     return (
-      <div className="h-screen flex items-center justify-center bg-background">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      <div className="h-screen flex items-center justify-center bg-white dark:bg-white">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
       </div>
     );
   }
@@ -35,6 +36,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <AuthProvider>
+          <DynamicFavicon />
           <AppContent />
         </AuthProvider>
         <Toaster />

@@ -6,12 +6,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
+import { useSettings } from '@/hooks/useSettings';
 import { Loader2 } from 'lucide-react';
 import logoImage from '@assets/generated_images/Apna_Esport_brand_logo_46660ae5.png';
 
 export default function AuthPage() {
   const { signIn, signUp } = useAuth();
   const { toast } = useToast();
+  const { data: settings } = useSettings();
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [signupEmail, setSignupEmail] = useState('');
@@ -60,28 +62,30 @@ export default function AuthPage() {
     }
   };
 
+  const chatLogo = settings?.chat_logo_url || logoImage;
+
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-background">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-gray-100 dark:bg-gray-100">
       <div className="w-full max-w-md space-y-8">
         <div className="flex flex-col items-center gap-4">
-          <img src={logoImage} alt="Apna Esport" className="h-16 w-auto" />
+          <img src={chatLogo} alt="Apna Esport" className="h-16 w-auto" data-testid="img-auth-logo" />
           <div className="text-center">
-            <h1 className="text-3xl font-display font-bold text-foreground">Support Chat</h1>
-            <p className="text-muted-foreground mt-2">Connect with our team instantly</p>
+            <h1 className="text-3xl font-display font-bold text-gray-900 dark:text-gray-900">Support Chat</h1>
+            <p className="text-gray-600 dark:text-gray-600 mt-2">Connect with our team instantly</p>
           </div>
         </div>
 
         <Tabs defaultValue="login" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="login" data-testid="tab-login">Login</TabsTrigger>
-            <TabsTrigger value="signup" data-testid="tab-signup">Sign Up</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 bg-gray-200 dark:bg-gray-200">
+            <TabsTrigger value="login" className="text-gray-900 dark:text-gray-900 data-[state=active]:bg-white data-[state=active]:text-blue-600" data-testid="tab-login">Login</TabsTrigger>
+            <TabsTrigger value="signup" className="text-gray-900 dark:text-gray-900 data-[state=active]:bg-white data-[state=active]:text-blue-600" data-testid="tab-signup">Sign Up</TabsTrigger>
           </TabsList>
           
           <TabsContent value="login">
-            <Card>
+            <Card className="bg-white dark:bg-white border-gray-200 dark:border-gray-200">
               <CardHeader>
-                <CardTitle>Welcome back</CardTitle>
-                <CardDescription>Login to access your support chat</CardDescription>
+                <CardTitle className="text-gray-900 dark:text-gray-900">Welcome back</CardTitle>
+                <CardDescription className="text-gray-600 dark:text-gray-600">Login to access your support chat</CardDescription>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleLogin} className="space-y-4">
@@ -121,10 +125,10 @@ export default function AuthPage() {
           </TabsContent>
           
           <TabsContent value="signup">
-            <Card>
+            <Card className="bg-white dark:bg-white border-gray-200 dark:border-gray-200">
               <CardHeader>
-                <CardTitle>Create account</CardTitle>
-                <CardDescription>Sign up to start chatting with support</CardDescription>
+                <CardTitle className="text-gray-900 dark:text-gray-900">Create account</CardTitle>
+                <CardDescription className="text-gray-600 dark:text-gray-600">Sign up to start chatting with support</CardDescription>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSignup} className="space-y-4">

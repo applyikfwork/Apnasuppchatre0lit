@@ -10,6 +10,12 @@ export function useFileUpload() {
     try {
       setUploading(true);
 
+      // Show uploading toast
+      toast({
+        title: 'Uploading file...',
+        description: `Uploading ${file.name}`,
+      });
+
       // Validate file size (50MB limit)
       if (file.size > 50 * 1024 * 1024) {
         throw new Error('File size must be less than 50MB');
@@ -35,6 +41,12 @@ export function useFileUpload() {
         });
 
       if (uploadError) throw uploadError;
+
+      // Show success toast
+      toast({
+        title: 'Upload successful',
+        description: 'File uploaded successfully',
+      });
 
       return {
         path: filePath,
