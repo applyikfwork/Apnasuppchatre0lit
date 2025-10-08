@@ -21,6 +21,13 @@ Preferred communication style: Simple, everyday language.
 - Added settings table to database schema with RLS policies
 - Fixed settings persistence using upsert instead of update
 
+**Deployment Configuration**
+- Configured automatic deployment with autoscale for variable traffic
+- Build pipeline: npm run build (builds frontend with Vite + backend with esbuild)
+- Production server: npm start (runs compiled Express server from dist/)
+- Port 5000 exposed on port 80 for web access
+- Ready for one-click deployment via Replit Deploy button
+
 ## System Architecture
 
 ### Frontend Architecture
