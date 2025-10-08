@@ -177,6 +177,55 @@ CREATE TRIGGER on_auth_user_created
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 
 -- ============================================
+-- SETTINGS TABLE (for logos and customization)
+-- ============================================
+CREATE TABLE IF NOT EXISTS settings (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  setting_key TEXT UNIQUE NOT NULL,
+  setting_value TEXT,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Enable RLS on settings table
+ALTER TABLE settings ENABLE ROW LEVEL SECURITY;
+
+-- Anyone can read settings (for logos, theme, etc.)
+CREATE POLICY "Anyone can read settings"
+  ON settings FOR SELECT
+  USING (true);
+
+-- Only admins can insert/update settings
+CREATE POLICY "Admins can insert settings"
+  ON settings FOR INSERT
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM profiles
+      WHERE profiles.id = auth.uid()
+      AND profiles.is_admin = TRUE
+    )
+  );
+
+CREATE POLICY "Admins can update settings"
+  ON settings FOR UPDATE
+  USING (
+    EXISTS (
+      SELECT 1 FROM profiles
+      WHERE profiles.id = auth.uid()
+      AND profiles.is_admin = TRUE
+    )
+  );
+
+-- Insert default settings
+INSERT INTO settings (setting_key, setting_value) VALUES
+  ('chat_logo_url', NULL),
+  ('favicon_url', NULL),
+  ('site_name', 'Apna Esport Support')
+ON CONFLICT (setting_key) DO NOTHING;
+
+-- Enable realtime for settings
+ALTER PUBLICATION supabase_realtime ADD TABLE settings;
+
+-- ============================================
 -- INITIAL DATA (OPTIONAL)
 -- ============================================
 -- If admin account already exists, update it
