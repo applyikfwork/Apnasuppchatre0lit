@@ -10,6 +10,17 @@ The application is built as a full-stack TypeScript solution with a React fronte
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes (October 8, 2025)
+
+**UI Improvements & Admin Settings**
+- Implemented white/light theme as default across all components
+- Added admin settings page for logo customization (chat logo and favicon)
+- Implemented dynamic favicon support that updates based on admin settings
+- Enhanced file upload with progress notifications and better user feedback
+- All components now use dynamic logos from database settings
+- Added settings table to database schema with RLS policies
+- Fixed settings persistence using upsert instead of update
+
 ## System Architecture
 
 ### Frontend Architecture
